@@ -85,7 +85,7 @@ TECHNICAL_SECTIONS = ('Method', 'Checks run', 'Files', 'Refresh', 'Licence', 'Ma
 # actually used.
 CROW_PACKAGES = ('chronowords', 'kenon', 'keyflux', 'lexograph', 'saphes')
 
-BRAND_FILES = ('logo-badge.svg', 'logo-symbol.svg', 'header.svg')
+BRAND_FILES = ('logo-badge.svg',)
 
 _BACKLOG_SUFFIX = re.compile(r'\s*\((?:backlog idea|idea)\b[^)]*\)\s*$', re.IGNORECASE)
 _CAPTION = re.compile(r'^\*\*Caption:\*\*\s*(.+?)\s*$', re.MULTILINE)

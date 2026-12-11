@@ -1194,24 +1194,47 @@ footer p {
     --dm-orange: #CB4B16;
 }
 
-.dm-banner {
-    max-width: 620px;
+/* Logo on the left, name and tagline on the right, lined up with the filter
+   and grid below rather than centred. */
+.dm-hero-inner {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 40px;
+    max-width: 1100px;
     margin: 0 auto;
-    line-height: 0;
+    text-align: left;
 }
 
-.dm-banner img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: 6px;
+.dm-hero-inner h1 {
+    font-size: 2.6rem;
+    line-height: 1.15;
+}
+
+@media (max-width: 640px) {
+    .dm-hero-inner {
+        gap: 20px;
+    }
+    .dm-hero-inner h1 {
+        font-size: 1.9rem;
+    }
+    .dm-badge {
+        width: 96px !important;
+        height: 96px !important;
+    }
+}
+
+.dm-badge {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    flex-shrink: 0;
 }
 
 .dm-tagline {
     color: var(--text-dim);
     font-size: 1.05rem;
-    margin-top: 18px;
-    text-align: center;
+    margin-top: 6px;
 }
 
 /* Filter panel */
