@@ -1184,3 +1184,445 @@ footer p {
     font-family: 'Courier Prime', ui-monospace, monospace;
     font-size: 0.9rem;
 }
+
+/* ── Double Movement: daily chart series (/daily-charts/) ──
+   Site chrome stays crow-dark; the series' own palette (ink, paper, orange,
+   from the daily-charts brand kit) marks its chips, tags and badges. */
+:root {
+    --dm-ink: #073642;
+    --dm-paper: #FDF6E3;
+    --dm-orange: #CB4B16;
+}
+
+.dm-hero-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    flex-wrap: wrap;
+    text-align: left;
+}
+
+.dm-badge {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.dm-tagline {
+    color: var(--text-dim);
+    font-size: 1.05rem;
+    margin-top: 6px;
+}
+
+/* Filter panel */
+.dm-filter {
+    max-width: 1100px;
+    margin: 0 auto 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.dm-filter[hidden],
+.dm-item[hidden],
+.dm-clear[hidden],
+.dm-empty[hidden] {
+    display: none;
+}
+
+.dm-facet {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.dm-facet-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    min-width: 5.5em;
+}
+
+.dm-chip,
+.dm-clear {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.85rem;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.dm-chip:hover:not(:disabled),
+.dm-clear:hover {
+    border-color: var(--dm-orange);
+}
+
+.dm-chip:focus-visible,
+.dm-clear:focus-visible,
+.dm-card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.dm-chip[aria-pressed="true"] {
+    background: var(--dm-orange);
+    border-color: var(--dm-orange);
+    color: var(--dm-paper);
+}
+
+.dm-chip:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.dm-chip-count {
+    font-size: 0.75rem;
+    opacity: 0.7;
+    margin-left: 2px;
+}
+
+.dm-filter-status {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.dm-status {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+}
+
+.dm-empty {
+    text-align: center;
+    color: var(--text-dim);
+    padding: 32px 0;
+}
+
+/* Grid of charts */
+.dm-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 32px 24px;
+}
+
+.dm-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.dm-card {
+    display: block;
+    color: var(--text) !important;
+    text-decoration: none !important;
+}
+
+.dm-card-media {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--dm-paper);
+    transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.dm-card-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.dm-card:hover .dm-card-media,
+.dm-card:focus-visible .dm-card-media {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* The README excerpt, shown over the chart on hover or keyboard focus. */
+.dm-card-overlay {
+    position: absolute;
+    inset: 0;
+    padding: 18px 18px 22px;
+    overflow-y: auto;
+    background: rgba(7, 54, 66, 0.96);
+    color: var(--dm-paper);
+    font-size: 0.85rem;
+    line-height: 1.55;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s, visibility 0.2s;
+}
+
+.dm-card:hover .dm-card-overlay,
+.dm-card:focus-visible .dm-card-overlay {
+    opacity: 1;
+    visibility: visible;
+}
+
+.dm-overlay-caption {
+    font-family: 'IM Fell English', Georgia, serif;
+    font-size: 1.05rem;
+    line-height: 1.45;
+    margin-bottom: 14px;
+}
+
+.dm-overlay-heading {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #f0a57f;
+    margin-bottom: 6px;
+}
+
+.dm-overlay-body p {
+    margin-bottom: 10px;
+}
+
+.dm-card-body {
+    padding-top: 12px;
+}
+
+.dm-card-meta,
+.dm-kicker {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+}
+
+.dm-card-title {
+    font-size: 1.2rem;
+    line-height: 1.3;
+    margin-top: 4px;
+}
+
+.dm-card:hover .dm-card-title {
+    color: var(--accent);
+}
+
+/* On touch screens there is no hover: the caption shows under the card. */
+.dm-card-caption {
+    display: none;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    margin-top: 6px;
+}
+
+@media (hover: none) {
+    .dm-card-caption {
+        display: block;
+    }
+}
+
+.dm-tags {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.dm-tags a {
+    display: inline-block;
+    font-size: 0.72rem;
+    padding: 1px 8px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text-dim);
+}
+
+.dm-tags a:hover {
+    border-color: var(--dm-orange);
+    color: var(--text);
+    text-decoration: none;
+}
+
+.dm-tags-hero {
+    justify-content: center;
+    margin-top: 16px;
+}
+
+.dm-prose {
+    margin: 0 auto;
+}
+
+.dm-social {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 28px;
+}
+
+.dm-social-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    margin-right: 4px;
+}
+
+.dm-record {
+    font-size: 0.85rem !important;
+}
+
+/* Homepage teaser */
+.dm-home-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    max-width: 900px;
+    margin: 0 auto 32px;
+}
+
+.dm-home-grid img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+}
+
+.dm-home-grid h3 {
+    font-size: 1.05rem;
+    line-height: 1.3;
+    margin-top: 8px;
+}
+
+.dm-home-grid a {
+    color: var(--text);
+}
+
+.dm-home-cta {
+    text-align: center;
+}
+
+/* One chart */
+.dm-back {
+    display: inline-block;
+    font-size: 0.9rem;
+    margin-bottom: 18px;
+}
+
+.dm-chart-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 540px) minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+}
+
+.dm-chart-figure {
+    margin-bottom: 24px;
+}
+
+.dm-chart-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+}
+
+.dm-chart-figure figcaption {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin-top: 6px;
+}
+
+.dm-chart-text > .dm-caption p {
+    font-family: 'IM Fell English', Georgia, serif;
+    font-size: 1.25rem;
+    line-height: 1.5;
+    color: var(--text);
+}
+
+.dm-chart-text h2:first-of-type {
+    margin-top: 32px;
+}
+
+.dm-technical {
+    margin-top: 40px;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+}
+
+.dm-technical summary {
+    cursor: pointer;
+    color: var(--accent);
+    font-family: 'IM Fell English', Georgia, serif;
+    font-size: 1.3rem;
+}
+
+.dm-chart-text {
+    overflow-wrap: anywhere;
+}
+
+.dm-pager {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 24px;
+    align-items: start;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+}
+
+.dm-pager a span {
+    display: block;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+}
+
+.dm-pager-next {
+    text-align: right;
+}
+
+.dm-pager .dm-back {
+    margin-bottom: 0;
+}
+
+/* On wide screens a single chart stays in view while the write-up scrolls.
+   Not carousels: a sticky column taller than the screen hides its later slides. */
+.dm-single .dm-chart-images {
+    position: sticky;
+    top: 24px;
+}
+
+@media (max-width: 900px) {
+    .dm-single .dm-chart-images {
+        position: static;
+    }
+    .dm-chart-layout {
+        grid-template-columns: 1fr;
+    }
+    .dm-chart-images {
+        max-width: 540px;
+        margin: 0 auto;
+    }
+}
+
+@media (max-width: 640px) {
+    .dm-home-grid {
+        grid-template-columns: 1fr;
+        max-width: 360px;
+    }
+    .dm-pager {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+    .dm-pager-next {
+        text-align: center;
+    }
+}

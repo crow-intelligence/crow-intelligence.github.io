@@ -63,6 +63,7 @@ The WordPress blog was moved to `blog.crowintelligence.org`. On the main site:
 
 ## Pitfalls
 
+- In Jinja, `dict.key` falls back to Python methods: `T.clear` rendered `<built-in method clear…>`. Don't name string keys `clear`, `items`, `keys`, `values`, `get`, `update`, `pop` or `copy`.
 - The Aporia hub and each project microsite are hand-authored HTML outside the Pelican pipeline — theme changes don't propagate to them automatically.
 - Each microsite has its own `og:image` / `twitter:image` meta tags. If the domain ever moves again, they need manual updates (or convert them to root-relative, but OG tags need absolute URLs to work in previews).
 - `build.sh` does not copy `CNAME`, `robots.txt`, or `404.html` into `output/` — those only land via the deploy workflow. For local testing of those files, copy them by hand.
@@ -77,3 +78,14 @@ The WordPress blog was moved to `blog.crowintelligence.org`. On the main site:
 - Styling? `pelican/themes/crow-dark/static/css/style.css`.
 - Aporia landing or essays? `aporia/index.html` (hub) or `aporia/<slug>/index.html` (essays).
 - New dataviz microsite? Drop it under `projects/<slug>/` — `build.sh` and the deploy workflow auto-pick it up.
+- Daily charts (Double Movement, `/daily-charts/`)? See "Daily charts" below.
+
+## Daily charts
+
+The Double Movement series is made in the private `~/projects/daily-charts` repo (read-only from here). `/daily-charts/` is a set of Pelican pages, not a microsite: `/charts/` is the unrelated Vega tree under `projects/charts/`.
+
+- To publish the charts that have gone out since the last import, re-run the importer, then build and commit:
+  `pelican/.venv/bin/python scripts/import_daily_charts.py ~/projects/daily-charts` (takes `--as-of YYYY-MM-DD`; the default is today in Budapest). It picks `status == done` and `pub_date <= as-of` from the source `index.csv`, and writes the chart pages, images, thumbnails and `pelican/daily_charts.json`. Never hand-edit those outputs.
+- Tags live here, in `data/daily-charts/tags.csv` (≥3 per chart, keyed by backlog `no`) and `tag-vocabulary.csv`. The importer refuses a chart without enough tags. Tag a chart before its publication day, and set `reviewed` once a human has checked it.
+- Chart text is the README from daily-charts, verbatim. Fix wording there, not here.
+- Interface strings are in `DAILY_CHARTS_TEXT` in `pelicanconf.py`. The landing prose is in `pelican/content/pages/daily-charts.md`; its data-sources paragraph names sources by hand, so extend it when a new kind of source is published.

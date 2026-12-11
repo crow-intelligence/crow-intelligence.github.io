@@ -12,6 +12,8 @@ Open work on the Crow Intelligence site. Oldest at the bottom of each section. S
 
 ## Nice to have
 
+- [ ] Daily charts only appear on `/daily-charts/` when someone re-runs `scripts/import_daily_charts.py` and pushes. Decide whether to automate it: a scheduled deploy only helps if the agreed-but-future charts are committed ahead of time, which puts them in the public repo before their day.
+- [ ] Daily chart READMEs cite bare URLs, which Python-Markdown leaves as plain text. Either link them in the READMEs upstream or enable autolinking for those pages.
 - [ ] `'featured'` is declared on 15 `PROJECTS` entries in `pelicanconf.py` and read by no template — the homepage renders no project cards at all. Either wire it up (a featured strip on the homepage) or drop the key; right now it reads as a live switch that does nothing.
 - [ ] Add main-site nav to the featured project microsites (`/site/`, `/dashboard/`, `/web/`, `/analysis/`, `/semantic_explorer/`). Each has its own styling, so this needs per-page integration work, not a single edit.
 - [ ] Decide whether the Nagel essay (`/aporia/nagel-essay/`) should carry the main site nav on top of its section-dots nav, or whether the immersive scrolly format is intentional.

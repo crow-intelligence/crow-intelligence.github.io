@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+from html import unescape
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -62,6 +63,12 @@ EXEMPT = {
     'aporia/wittgenstein/punctuation_spiral.html': {'prose-length': 'companion visualisation'},
     'aporia/wittgenstein/viz/handwriting.html': {'prose-length': 'companion visualisation', 'h1-count': 'companion visualisation, no heading'},
     'aporia/wittgenstein/viz/handwriting_3d.html': {'prose-length': 'companion visualisation', 'h1-count': 'companion visualisation, no heading'},
+
+    # A data-source citation, not a WordPress leftover: the chart's README cites
+    # the Opportunity Insights tables, which that site serves from /wp-content/.
+    'daily-charts/american-dream.html': {
+        'wordpress': 'cites opportunityinsights.org/wp-content/ data files as its source',
+    },
 
     # Publication status is an open question; not being padded to pass a lint.
     'felsozsolca/': {
@@ -104,7 +111,9 @@ def meta(html, attr, name):
         if re.search(rf'\b{attr}\s*=\s*(["\']){re.escape(name)}\1', attrs, re.I):
             c = re.search(r'\bcontent\s*=\s*(["\'])(.*?)\1', attrs, re.I | re.S)
             if c:
-                return ' '.join(c.group(2).split())
+                # Unescaped, so the length check counts what a reader sees: an
+                # escaped quotation mark is one character, not the six of &#34;.
+                return ' '.join(unescape(c.group(2)).split())
     return None
 
 
