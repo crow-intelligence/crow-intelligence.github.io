@@ -137,3 +137,32 @@ describe('the filter on a page', () => {
     expect(visible()).toEqual(['c']);
   });
 });
+
+describe('carousel', () => {
+  it('slideIndex rounds to the nearest slide and clamps', () => {
+    const DC = boot();
+    expect(DC.slideIndex(0, 500, 7)).toBe(0);
+    expect(DC.slideIndex(740, 500, 7)).toBe(1);
+    expect(DC.slideIndex(760, 500, 7)).toBe(2);
+    expect(DC.slideIndex(99999, 500, 7)).toBe(6);
+    expect(DC.slideIndex(-20, 500, 7)).toBe(0);
+    expect(DC.slideIndex(300, 0, 7)).toBe(0); // hidden: no width yet
+  });
+
+  it('shows its controls and starts on slide 1 of n', () => {
+    document.body.innerHTML = `
+      <div data-dm-carousel>
+        <div data-dm-track><img><img><img></div>
+        <div data-dm-controls hidden>
+          <button data-dm-prev></button>
+          <span data-dm-counter data-template="{k} / {n}"></span>
+          <button data-dm-next></button>
+        </div>
+      </div>`;
+    boot(); // the script initialises every carousel on the page
+    expect(document.querySelector('[data-dm-controls]').hidden).toBe(false);
+    expect(document.querySelector('[data-dm-counter]').textContent).toBe('1 / 3');
+    expect(document.querySelector('[data-dm-prev]').disabled).toBe(true);
+    expect(document.querySelector('[data-dm-next]').disabled).toBe(false);
+  });
+});

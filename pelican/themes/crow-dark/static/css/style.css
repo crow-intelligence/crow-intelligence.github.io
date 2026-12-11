@@ -1194,26 +1194,24 @@ footer p {
     --dm-orange: #CB4B16;
 }
 
-.dm-hero-inner {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 28px;
-    flex-wrap: wrap;
-    text-align: left;
+.dm-banner {
+    max-width: 620px;
+    margin: 0 auto;
+    line-height: 0;
 }
 
-.dm-badge {
-    width: 140px;
-    height: 140px;
-    border-radius: 50%;
-    flex-shrink: 0;
+.dm-banner img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
 }
 
 .dm-tagline {
     color: var(--text-dim);
     font-size: 1.05rem;
-    margin-top: 6px;
+    margin-top: 18px;
+    text-align: center;
 }
 
 /* Filter panel */
@@ -1267,7 +1265,9 @@ footer p {
 
 .dm-chip:focus-visible,
 .dm-clear:focus-visible,
-.dm-card:focus-visible {
+.dm-card-title a:focus-visible,
+.dm-carousel-controls button:focus-visible,
+.dm-track:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
@@ -1320,35 +1320,59 @@ footer p {
     flex-direction: column;
 }
 
-.dm-card {
-    display: block;
-    color: var(--text) !important;
-    text-decoration: none !important;
-}
-
 .dm-card-media {
     position: relative;
     aspect-ratio: 4 / 5;
-    overflow: hidden;
     border-radius: 4px;
     background: var(--dm-paper);
     transition: transform 0.25s, box-shadow 0.25s;
 }
 
-.dm-card-media img {
+.dm-media-link {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 4px;
+}
+
+.dm-item:hover .dm-card-media,
+.dm-item:has(.dm-card-title a:focus-visible) .dm-card-media {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* Slides: a sideways-scrolling, snap-aligned track. A single chart is a track
+   of one. It swipes without JavaScript; the script adds arrows and a counter. */
+.dm-track {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+}
+
+.dm-track::-webkit-scrollbar {
+    display: none;
+}
+
+.dm-track > .dm-slide {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+}
+
+.dm-card-media .dm-slide {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.dm-card:hover .dm-card-media,
-.dm-card:focus-visible .dm-card-media {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-}
-
-/* The README excerpt, shown over the chart on hover or keyboard focus. */
+/* The README excerpt, over the chart while the pointer is on the image or the
+   title has keyboard focus. Not over the carousel arrows: they sit outside the
+   image link, so pointing at them shows the slide. */
 .dm-card-overlay {
     position: absolute;
     inset: 0;
@@ -1363,10 +1387,71 @@ footer p {
     transition: opacity 0.2s, visibility 0.2s;
 }
 
-.dm-card:hover .dm-card-overlay,
-.dm-card:focus-visible .dm-card-overlay {
+.dm-media-link:hover .dm-card-overlay,
+.dm-item:has(.dm-card-title a:focus-visible) .dm-card-overlay {
     opacity: 1;
     visibility: visible;
+}
+
+/* Carousel arrows and counter */
+.dm-carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 12px;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+}
+
+.dm-carousel-controls[hidden] {
+    display: none;
+}
+
+.dm-carousel-controls button {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.dm-carousel-controls button:hover:not(:disabled) {
+    border-color: var(--dm-orange);
+}
+
+.dm-carousel-controls button:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+/* In the grid the controls sit on the bottom edge of the image. */
+.dm-controls-on-media {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 4px 6px;
+    gap: 8px;
+    border-radius: 999px;
+    background: rgba(7, 54, 66, 0.9);
+    color: var(--dm-paper);
+    font-size: 0.75rem;
+    z-index: 2;
+}
+
+.dm-controls-on-media button {
+    width: 26px;
+    height: 26px;
+    font-size: 1rem;
+    border-color: transparent;
+    background: transparent;
+    color: var(--dm-paper);
 }
 
 .dm-overlay-caption {
@@ -1406,8 +1491,13 @@ footer p {
     margin-top: 4px;
 }
 
-.dm-card:hover .dm-card-title {
+.dm-card-title a {
+    color: var(--text);
+}
+
+.dm-item:hover .dm-card-title a {
     color: var(--accent);
+    text-decoration: none;
 }
 
 /* On touch screens there is no hover: the caption shows under the card. */
@@ -1526,6 +1616,15 @@ footer p {
     margin-bottom: 24px;
 }
 
+.dm-carousel .dm-track {
+    height: auto;
+    border-radius: 4px;
+}
+
+.dm-carousel .dm-chart-figure {
+    margin: 0;
+}
+
 .dm-chart-figure img {
     display: block;
     width: 100%;
@@ -1533,11 +1632,6 @@ footer p {
     border-radius: 4px;
 }
 
-.dm-chart-figure figcaption {
-    font-size: 0.75rem;
-    color: var(--text-dim);
-    margin-top: 6px;
-}
 
 .dm-chart-text > .dm-caption p {
     font-family: 'IM Fell English', Georgia, serif;
@@ -1593,15 +1687,14 @@ footer p {
     margin-bottom: 0;
 }
 
-/* On wide screens a single chart stays in view while the write-up scrolls.
-   Not carousels: a sticky column taller than the screen hides its later slides. */
-.dm-single .dm-chart-images {
+/* On wide screens the chart (or carousel) stays in view while the write-up scrolls. */
+.dm-chart-images {
     position: sticky;
     top: 24px;
 }
 
 @media (max-width: 900px) {
-    .dm-single .dm-chart-images {
+    .dm-chart-images {
         position: static;
     }
     .dm-chart-layout {

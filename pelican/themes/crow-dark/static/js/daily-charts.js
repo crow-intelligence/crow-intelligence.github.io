@@ -1,6 +1,6 @@
 /*
- * Double Movement: tag filtering on /daily-charts/ and the back link on each
- * chart page. No dependencies.
+ * Double Movement: tag filtering on /daily-charts/, the carousels (in the grid
+ * and on chart pages) and the back link on each chart page. No dependencies.
  *
  * Filtering is AND: with several tags picked, a chart stays only if it carries
  * every one of them. A chip that would leave no chart is disabled. The picked
@@ -59,6 +59,63 @@
     } catch (e) {
       return false;
     }
+  }
+
+  /** Index of the slide in view, from the track's scroll position. */
+  function slideIndex(scrollLeft, width, n) {
+    if (!width || n < 1) return 0;
+    return Math.max(0, Math.min(n - 1, Math.round(scrollLeft / width)));
+  }
+
+  /**
+   * A carousel is a horizontally scrolling, snap-aligned track of slides; it
+   * already swipes without this script. Here it gets prev/next buttons and a
+   * "k / n" counter, and, with data-dm-keys, the left and right arrow keys.
+   */
+  function initCarousel(el) {
+    var track = el.querySelector('[data-dm-track]');
+    var controls = el.querySelector('[data-dm-controls]');
+    if (!track || !controls) return null;
+    var n = track.children.length;
+    var prev = controls.querySelector('[data-dm-prev]');
+    var next = controls.querySelector('[data-dm-next]');
+    var counter = controls.querySelector('[data-dm-counter]');
+    var tpl = counter.getAttribute('data-template') || '{k} / {n}';
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var queued = false;
+
+    function current() { return slideIndex(track.scrollLeft, track.clientWidth, n); }
+    function update() {
+      queued = false;
+      var k = current();
+      counter.textContent = tpl.replace('{k}', k + 1).replace('{n}', n);
+      prev.disabled = k === 0;
+      next.disabled = k === n - 1;
+    }
+    function go(k) {
+      k = Math.max(0, Math.min(n - 1, k));
+      track.scrollTo({ left: k * track.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+    }
+
+    prev.addEventListener('click', function () { go(current() - 1); });
+    next.addEventListener('click', function () { go(current() + 1); });
+    track.addEventListener('scroll', function () {
+      if (!queued) { queued = true; window.requestAnimationFrame(update); }
+    });
+    window.addEventListener('resize', update);
+    if (el.hasAttribute('data-dm-keys')) {
+      document.addEventListener('keydown', function (e) {
+        var tag = (e.target && e.target.tagName) || '';
+        if (e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
+        if (e.target === track) return; // the focused track scrolls itself
+        if (e.key === 'ArrowLeft') { go(current() - 1); e.preventDefault(); }
+        if (e.key === 'ArrowRight') { go(current() + 1); e.preventDefault(); }
+      });
+    }
+
+    controls.hidden = false;
+    update();
+    return { go: go, current: current };
   }
 
   function initFilter(root) {
@@ -135,6 +192,8 @@
 
   window.DailyCharts = {
     filterCharts: filterCharts,
+    slideIndex: slideIndex,
+    initCarousel: initCarousel,
     tagCounts: tagCounts,
     parseHash: parseHash,
     toHash: toHash,
@@ -144,6 +203,7 @@
   };
 
   function boot() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-dm-carousel]'), initCarousel);
     initFilter(document);
     initBack(document);
   }

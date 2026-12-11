@@ -5,7 +5,7 @@ Save_as: daily-charts/index.html
 Template: daily-charts
 Status: published
 Og_image: /images/daily-charts/brand/og.png
-Summary: Double Movement, a chart a day on social and economic questions from Crow Intelligence, named after Karl Polanyi's idea. Each chart with sources and caveats.
+Summary: Double Movement, a chart a day on economies, societies and ideas from Crow Intelligence, named after Karl Polanyi's idea. Each chart with sources and caveats.
 
 <!-- The template splits this body at the "follow" marker below: the first part
      renders before the "Follow the series" links, the second after them. -->

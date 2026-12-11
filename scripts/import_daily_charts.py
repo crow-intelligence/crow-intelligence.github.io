@@ -14,8 +14,8 @@ What it writes (all paths relative to this repository):
 
 - ``pelican/content/images/daily-charts/<slug>/<k>.png``: the chart PNGs,
   byte-for-byte copies, numbered from 1 in slide order.
-- ``pelican/content/images/daily-charts/<slug>/thumb.webp``: a 540-px-wide
-  thumbnail of the first image, for the grid.
+- ``pelican/content/images/daily-charts/<slug>/<k>-thumb.webp``: a 540-px-wide
+  thumbnail of every slide, for the grid (carousels are browsable there too).
 - ``pelican/content/pages/daily-charts/<slug>.md``: one Pelican page per
   chart. The body is the chart's README, verbatim, minus its H1 (the template
   renders the title) and its caption line (also rendered by the template).
@@ -320,7 +320,13 @@ def build_chart(source, row, vocab, tags):
     for k, (png, alt) in enumerate(zip(pngs, alts), start=1):
         with Image.open(png) as im:
             width, height = im.size
-        images.append({'src': f'{IMAGES_URL}/{slug}/{k}.png', 'alt': alt, 'width': width, 'height': height})
+        images.append({
+            'src': f'{IMAGES_URL}/{slug}/{k}.png',
+            'thumb': f'{IMAGES_URL}/{slug}/{k}-thumb.webp',
+            'alt': alt,
+            'width': width,
+            'height': height,
+        })
 
     what_we_see = next((body for heading, body in sections if heading == 'What we see'), '')
     entry = {
@@ -335,7 +341,7 @@ def build_chart(source, row, vocab, tags):
         'tags': entry_tags,
         'tags_reviewed': bool(tags[no]['reviewed']),
         'url': f'/{PAGES_URL}/{slug}.html',
-        'thumb': f'{IMAGES_URL}/{slug}/thumb.webp',
+        'thumb': images[0]['thumb'],
         'thumb_width': THUMB_WIDTH,
         'thumb_height': round(images[0]['height'] * THUMB_WIDTH / images[0]['width']),
         'images': images,
@@ -445,8 +451,8 @@ def main(argv=None):
         for k, png in enumerate(pngs, start=1):
             if write_if_changed(IMAGES_DIR / slug / f'{k}.png', png.read_bytes()):
                 changed.append(f'{slug}/{k}.png')
-        if write_if_changed(IMAGES_DIR / slug / 'thumb.webp', thumbnail(pngs[0])):
-            changed.append(f'{slug}/thumb.webp')
+            if write_if_changed(IMAGES_DIR / slug / f'{k}-thumb.webp', thumbnail(png)):
+                changed.append(f'{slug}/{k}-thumb.webp')
         if write_if_changed(PAGES_DIR / f'{slug}.md', page):
             changed.append(f'pages/{slug}.md')
 
@@ -461,8 +467,10 @@ def main(argv=None):
             shutil.rmtree(d)
             changed.append(f'removed {d.name}/')
     for entry, _, pngs in built:
-        for extra in (IMAGES_DIR / entry['slug']).glob('*.png'):
-            if not extra.stem.isdigit() or int(extra.stem) > len(pngs):
+        expected = {f'{k}.png' for k in range(1, len(pngs) + 1)}
+        expected |= {f'{k}-thumb.webp' for k in range(1, len(pngs) + 1)}
+        for extra in (IMAGES_DIR / entry['slug']).iterdir():
+            if extra.name not in expected:
                 extra.unlink()
                 changed.append(f'removed {entry["slug"]}/{extra.name}')
 

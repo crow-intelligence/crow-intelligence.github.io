@@ -25,15 +25,37 @@
 </section>
 
 <section class="section dm-chart-section">
-    <div class="container dm-chart-layout{{ " dm-single" if c.images|length == 1 }}">
+    <div class="container dm-chart-layout">
+        {% set n = c.images|length %}
         <div class="dm-chart-images">
-            {% for img in c.images %}
+            {% if n > 1 %}
+            {# One slide at a time. Without JavaScript the track still scrolls and
+               swipes sideways; the script adds the arrows, the counter and the
+               arrow keys. #}
+            <div class="dm-carousel" data-dm-carousel data-dm-keys role="region"
+                 aria-roledescription="carousel" aria-label="{{ page.title|e }}">
+                <div class="dm-track" data-dm-track tabindex="0">
+                    {% for img in c.images %}
+                    <figure class="dm-slide dm-chart-figure" role="group" aria-roledescription="slide"
+                            aria-label="{{ T.slide_of.format(k=loop.index, n=n) }}">
+                        <a href="{{ img.src }}"><img src="{{ img.src }}" width="{{ img.width }}" height="{{ img.height }}"
+                             alt="{{ img.alt|e }}" loading="{{ 'eager' if loop.first else 'lazy' }}"></a>
+                    </figure>
+                    {% endfor %}
+                </div>
+                <div class="dm-carousel-controls" data-dm-controls hidden>
+                    <button type="button" data-dm-prev aria-label="{{ T.prev_slide }}">‹</button>
+                    <span data-dm-counter data-template="{{ T.slide_counter }}" aria-live="polite">{{ T.slide_counter.format(k=1, n=n) }}</span>
+                    <button type="button" data-dm-next aria-label="{{ T.next_slide }}">›</button>
+                </div>
+            </div>
+            {% else %}
+            {% set img = c.images[0] %}
             <figure class="dm-chart-figure">
                 <a href="{{ img.src }}"><img src="{{ img.src }}" width="{{ img.width }}" height="{{ img.height }}"
-                     alt="{{ img.alt|e }}" loading="{{ 'eager' if loop.first else 'lazy' }}"></a>
-                {% if c.images|length > 1 %}<figcaption>{{ T.slide_of.format(k=loop.index, n=c.images|length) }}</figcaption>{% endif %}
+                     alt="{{ img.alt|e }}" loading="eager"></a>
             </figure>
-            {% endfor %}
+            {% endif %}
         </div>
         <div class="dm-chart-text content-body">
             <div class="dm-caption">{{ c.caption_html }}</div>

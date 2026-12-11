@@ -15,12 +15,9 @@
 
 {% block content %}
 <section class="hero hero-compact dm-hero">
-    <div class="container dm-hero-inner">
-        <img class="dm-badge" src="/images/daily-charts/brand/logo-badge.svg" alt="" width="140" height="140">
-        <div>
-            <h1>{{ T.series }}</h1>
-            <p class="dm-tagline">{{ T.tagline }}</p>
-        </div>
+    <div class="container">
+        <h1 class="dm-banner"><img src="/images/daily-charts/brand/header.svg" alt="{{ T.series }}" width="1200" height="600"></h1>
+        <p class="dm-tagline">{{ T.tagline }}</p>
     </div>
 </section>
 
@@ -49,23 +46,40 @@
 
         <ul class="dm-grid" data-dm-grid>
             {% for c in DAILY_CHARTS %}
+            {% set n = c.images|length %}
+            {% set card_index = loop.index %}
             <li class="dm-item" data-tags="{{ c.tags|join(' ') }}">
-                <a class="dm-card" href="{{ c.url }}" aria-labelledby="dm-title-{{ c.slug }}">
-                    <div class="dm-card-media">
-                        <img src="{{ c.thumb }}" width="{{ c.thumb_width }}" height="{{ c.thumb_height }}"
-                             alt="{{ c.images[0].alt|e }}" loading="{{ 'eager' if loop.index <= 3 else 'lazy' }}">
+                {# The image link is a mouse/touch target only; the title link below is
+                   the one keyboard and screen-reader users get. Keeping the carousel
+                   arrows outside the image link means hovering them hides the README
+                   overlay instead of covering the slide being browsed. #}
+                <div class="dm-card-media"{% if n > 1 %} data-dm-carousel{% endif %}>
+                    <a class="dm-media-link" href="{{ c.url }}" tabindex="-1" aria-hidden="true">
+                        <div class="dm-track" data-dm-track>
+                            {% for img in c.images %}
+                            <img class="dm-slide" src="{{ img.thumb }}" width="{{ c.thumb_width }}" height="{{ c.thumb_height }}"
+                                 alt="{{ img.alt|e }}" loading="{{ 'eager' if loop.first and card_index <= 3 else 'lazy' }}">
+                            {% endfor %}
+                        </div>
                         <div class="dm-card-overlay">
                             <p class="dm-overlay-caption">{{ c.caption_text|e }}</p>
                             <p class="dm-overlay-heading">{{ T.what_we_see }}</p>
                             <div class="dm-overlay-body">{{ c.what_we_see_html }}</div>
                         </div>
+                    </a>
+                    {% if n > 1 %}
+                    <div class="dm-carousel-controls dm-controls-on-media" data-dm-controls hidden>
+                        <button type="button" data-dm-prev aria-label="{{ T.prev_slide }}">‹</button>
+                        <span data-dm-counter data-template="{{ T.slide_counter }}">{{ T.slide_counter.format(k=1, n=n) }}</span>
+                        <button type="button" data-dm-next aria-label="{{ T.next_slide }}">›</button>
                     </div>
-                    <div class="dm-card-body">
-                        <p class="dm-card-meta">{{ T.number }} {{ c.pub_no }} · {{ c.pub_date_display }}{% if c.images|length > 1 %} · {{ c.images|length }} {{ T.slides }}{% endif %}</p>
-                        <h3 class="dm-card-title" id="dm-title-{{ c.slug }}">{{ c.title|e }}</h3>
-                        <p class="dm-card-caption">{{ c.caption_text|e }}</p>
-                    </div>
-                </a>
+                    {% endif %}
+                </div>
+                <div class="dm-card-body">
+                    <p class="dm-card-meta">{{ T.number }} {{ c.pub_no }} · {{ c.pub_date_display }}{% if n > 1 %} · {{ n }} {{ T.slides }}{% endif %}</p>
+                    <h3 class="dm-card-title"><a href="{{ c.url }}" aria-describedby="dm-cap-{{ c.slug }}">{{ c.title|e }}</a></h3>
+                    <p class="dm-card-caption" id="dm-cap-{{ c.slug }}">{{ c.caption_text|e }}</p>
+                </div>
                 <ul class="dm-tags">
                     {% for t in c.tags %}<li><a href="#tags={{ t }}" data-tag-link="{{ t }}">{{ DAILY_CHART_TAG_LABELS[t] }}</a></li>{% endfor %}
                 </ul>

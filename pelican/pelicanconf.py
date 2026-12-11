@@ -166,10 +166,10 @@ TEAM = [
 PROJECTS = [
     {
         'title': 'Double Movement — A Chart a Day',
-        'description': "One chart a day on social and economic questions: famous "
+        'description': "One chart a day on economies, societies and ideas: famous "
                        "forecasts checked against what happened, inequality, war, "
-                       "work and the language of markets. Each chart comes with "
-                       "its sources, method and caveats.",
+                       "work, science and the language of markets. Each chart "
+                       "comes with its sources, method and caveats.",
         'url': '/daily-charts/',
         'date': date(2026, 12, 1),
         'image': '/images/daily-charts/brand/og.png',
@@ -492,7 +492,7 @@ DOUBLE_MOVEMENT_SOCIAL = [
 DAILY_CHARTS_TEXT = {
     'en': {
         'series': 'Double Movement',
-        'tagline': 'A chart a day on social and economic questions',
+        'tagline': 'A chart a day on economies, societies and ideas',
         'charts_heading': 'The charts',
         'charts_intro': 'Each tile is one chart, newest first. Hover over a chart, or tab to it, '
                         'to read what it shows; click it for the full chart with its sources and '
@@ -515,8 +515,11 @@ DAILY_CHARTS_TEXT = {
         'follow_intro': 'A new chart goes out every weekday. Follow it where you read, or write to us.',
         'packages_label': 'Crow packages used in the published charts:',
         'record': 'This page lists the {n} charts published up to {as_of}.',
-        'homepage_intro': 'Double Movement is our daily chart series: one finding a day on social '
-                          'and economic questions, each with its sources, method and caveats.',
+        'homepage_intro': 'Double Movement is our daily chart series: one finding a day about '
+                          'economies, societies and ideas, each with its sources, method and caveats.',
+        'prev_slide': 'Previous slide',
+        'next_slide': 'Next slide',
+        'slide_counter': '{k} / {n}',
     },
 }
 
