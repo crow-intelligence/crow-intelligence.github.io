@@ -27,11 +27,9 @@ Their tug of war, Polanyi argued, is what modern economic history is made of.
 
 ## About the project
 
-**Data.** Every chart's page lists its sources, with the date each was downloaded,
-its licence and the checks run against it. The charts published so far draw on Our
-World in Data, the Penn World Table, Opportunity Insights, NASA's Black Marble night
-lights, the Google Books Ngram Viewer, the Uppsala Conflict Data Program, the Nobel
-Prize API and Wikidata, among others named chart by chart.
+**Data.** We use publicly available data released under permissive licences, or
+gather our own from open sources. Each chart's page gives the details in its "Data
+source" section.
 
 **Method.** Each chart makes one finding, stated in its title, with the measure and
 unit in the subtitle and the source in the footer. Every figure on a chart and in its

@@ -88,4 +88,4 @@ The Double Movement series is made in the private `~/projects/daily-charts` repo
   `pelican/.venv/bin/python scripts/import_daily_charts.py ~/projects/daily-charts` (takes `--as-of YYYY-MM-DD`; the default is today in Budapest). It picks `status == done` and `pub_date <= as-of` from the source `index.csv`, and writes the chart pages, images, thumbnails and `pelican/daily_charts.json`. Never hand-edit those outputs.
 - Tags live here, in `data/daily-charts/tags.csv` (≥3 per chart, keyed by backlog `no`) and `tag-vocabulary.csv`. The importer refuses a chart without enough tags. Tag a chart before its publication day, and set `reviewed` once a human has checked it.
 - Chart text is the README from daily-charts, verbatim. Fix wording there, not here.
-- Interface strings are in `DAILY_CHARTS_TEXT` in `pelicanconf.py`. The landing prose is in `pelican/content/pages/daily-charts.md`; its data-sources paragraph names sources by hand, so extend it when a new kind of source is published.
+- Interface strings are in `DAILY_CHARTS_TEXT` in `pelicanconf.py`. The landing prose is in `pelican/content/pages/daily-charts.md`.
