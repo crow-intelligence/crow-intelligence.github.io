@@ -1,3 +1,5 @@
+import csv
+import json
 import os
 import subprocess
 import sys
@@ -162,6 +164,21 @@ TEAM = [
 
 # Featured projects
 PROJECTS = [
+    {
+        'title': 'Double Movement — A Chart a Day',
+        'description': "One chart a day on economies, societies and ideas: famous "
+                       "forecasts checked against what happened, inequality, war, "
+                       "work, science and the language of markets. Each chart "
+                       "comes with its sources, method and caveats.",
+        'url': '/daily-charts/',
+        'date': date(2026, 12, 1),
+        'image': '/images/daily-charts/brand/og.png',
+        'label': 'Data Journalism',
+        'featured': True,
+        # A Pelican page, so sitemap.xml already lists it; sitemap-projects.xml
+        # skips entries with this flag rather than listing the URL twice.
+        'pelican_page': True,
+    },
     {
         'title': 'Parlamonitor — Speeches of the 43rd Hungarian Parliament',
         'description': "An interactive analysis of 1,693 speeches from the 43rd cycle of "
@@ -418,6 +435,93 @@ for _d in NAGEL_DASHBOARDS:
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APORIA_FULL = collect(_REPO_ROOT, APORIA)
 PROJECTS_FULL = collect(_REPO_ROOT, PROJECTS)
+
+
+# Double Movement — the daily chart series at /daily-charts/.
+# The charts, their pages and daily_charts.json are written by
+# scripts/import_daily_charts.py from the separate daily-charts repo; do not
+# edit them by hand. Tags live in data/daily-charts/ in this repo.
+_DATA_DIR = os.path.join(_REPO_ROOT, 'data', 'daily-charts')
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'daily_charts.json'),
+          encoding='utf-8') as _f:
+    _dm = json.load(_f)
+DAILY_CHARTS = _dm['charts']            # newest first
+DAILY_CHARTS_RECORD = _dm['record']     # reproducibility record of the import
+_MONTHS = ('January', 'February', 'March', 'April', 'May', 'June', 'July',
+           'August', 'September', 'October', 'November', 'December')
+for _i, _c in enumerate(DAILY_CHARTS):
+    _d = date.fromisoformat(_c['pub_date'])
+    _c['pub_date_display'] = f'{_d.day} {_MONTHS[_d.month - 1]} {_d.year}'
+    # The list is newest first: the next (newer) chart sits before this one.
+    _c['newer'] = DAILY_CHARTS[_i - 1] if _i > 0 else None
+    _c['older'] = DAILY_CHARTS[_i + 1] if _i + 1 < len(DAILY_CHARTS) else None
+DAILY_CHARTS_BY_SLUG = {_c['slug']: _c for _c in DAILY_CHARTS}
+with open(os.path.join(_DATA_DIR, 'tag-vocabulary.csv'), encoding='utf-8') as _f:
+    _vocab = list(csv.DictReader(_f))
+DAILY_CHART_TAG_LABELS = {v['tag']: v['label'] for v in _vocab}
+
+# Filter chips, grouped by facet. Only tags carried by at least one published
+# chart are listed, most-used first.
+_counts = {}
+for _c in DAILY_CHARTS:
+    for _t in _c['tags']:
+        _counts[_t] = _counts.get(_t, 0) + 1
+DAILY_CHART_FACETS = [
+    {
+        'facet': _facet,
+        'tags': sorted(
+            ({'tag': v['tag'], 'label': v['label'], 'count': _counts[v['tag']]}
+             for v in _vocab if v['facet'] == _facet and v['tag'] in _counts),
+            key=lambda t: (-t['count'], t['label']),
+        ),
+    }
+    for _facet in ('topic', 'form', 'place')
+]
+# Crow packages used by at least one published chart, for "About the project".
+DAILY_CHART_PACKAGES = sorted({p for _c in DAILY_CHARTS for p in _c['packages']})
+
+DOUBLE_MOVEMENT_SOCIAL = [
+    {'label': 'LinkedIn', 'handle': 'zoltanvarju', 'url': 'https://www.linkedin.com/in/zoltanvarju/'},
+    {'label': 'X', 'handle': '@zoltanvarju', 'url': 'https://x.com/zoltanvarju'},
+    {'label': 'Bluesky', 'handle': '@zoltanv.bsky.social', 'url': 'https://bsky.app/profile/zoltanv.bsky.social'},
+    {'label': 'Instagram', 'handle': '@crowintelligence', 'url': 'https://www.instagram.com/crowintelligence/'},
+]
+
+# Every user-facing string of the daily-charts templates and script, keyed by
+# language, so a second language is a translation job, not a rewrite.
+DAILY_CHARTS_TEXT = {
+    'en': {
+        'series': 'Double Movement',
+        'tagline': 'A chart a day on economies, societies and ideas',
+        'charts_heading': 'The charts',
+        'charts_intro': 'Each tile is one chart, newest first. Hover over a chart, or tab to it, '
+                        'to read what it shows; click it for the full chart with its sources and '
+                        'caveats. Pick tags to narrow the list: with several tags picked, only '
+                        'charts carrying all of them stay.',
+        'facets': {'topic': 'Topic', 'form': 'Form', 'place': 'Place'},
+        'clear_tags': 'Clear tags',
+        'showing': 'Showing {n} of {total} charts',
+        'showing_all': 'All {total} charts',
+        'empty': 'No chart carries all of these tags yet. Remove one to widen the search.',
+        'number': 'No.',
+        'slides': 'slides',
+        'slide_of': 'Slide {k} of {n}',
+        'back': '← All charts',
+        'prev': '← Previous chart',
+        'next': 'Next chart →',
+        'what_we_see': 'What we see',
+        'see_all': 'See all charts',
+        'follow_heading': 'Follow the series',
+        'follow_intro': 'A new chart goes out every weekday. Follow it where you read, or write to us.',
+        'packages_label': 'Crow packages used in the published charts:',
+        'record': 'This page lists the {n} charts published up to {as_of}.',
+        'homepage_intro': 'Double Movement is our daily chart series: one finding a day about '
+                          'economies, societies and ideas, each with its sources, method and caveats.',
+        'prev_slide': 'Previous slide',
+        'next_slide': 'Next slide',
+        'slide_counter': '{k} / {n}',
+    },
+}
 
 # Services
 SERVICES = [

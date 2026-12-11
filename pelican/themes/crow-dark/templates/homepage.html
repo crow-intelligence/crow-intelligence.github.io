@@ -49,7 +49,26 @@
     </div>
 </section>
 
+{% set DMT = DAILY_CHARTS_TEXT[DEFAULT_LANG] %}
 <section class="section">
+    <div class="container">
+        <h2 class="section-title">{{ DMT.series }}</h2>
+        <p class="section-intro">{{ DMT.homepage_intro }}</p>
+        <ul class="dm-home-grid">
+            {% for c in DAILY_CHARTS[:3] %}
+            <li>
+                <a href="{{ c.url }}">
+                    <img src="{{ c.thumb }}" width="{{ c.thumb_width }}" height="{{ c.thumb_height }}" alt="{{ c.images[0].alt|e }}" loading="lazy">
+                    <h3>{{ c.title|e }}</h3>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+        <p class="dm-home-cta"><a href="{{ SITEURL }}/daily-charts/" class="btn btn-accent">{{ DMT.see_all }}</a></p>
+    </div>
+</section>
+
+<section class="section section-alt">
     <div class="container">
         <h2 class="section-title">Meet Our Team</h2>
         <div class="team-grid">
@@ -66,7 +85,7 @@
     </div>
 </section>
 
-<section class="section section-alt">
+<section class="section">
     <div class="container">
         <h2 class="section-title">Collaborators &amp; Partners</h2>
         <p class="section-intro">We have worked with organisations across green finance, pharma intelligence,
@@ -87,7 +106,7 @@
     </div>
 </section>
 
-<section class="section">
+<section class="section section-alt">
     <div class="container">
         <h2 class="section-title">Get in touch</h2>
         <div class="what-we-do">

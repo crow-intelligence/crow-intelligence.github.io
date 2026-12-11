@@ -1,0 +1,130 @@
+{% extends "page.html" %}
+{#
+  Landing page of the Double Movement daily chart series (/daily-charts/).
+
+  The charts come from DAILY_CHARTS (pelican/daily_charts.json, written by
+  scripts/import_daily_charts.py); the filter chips from DAILY_CHART_FACETS;
+  every interface string from DAILY_CHARTS_TEXT. The page body
+  (content/pages/daily-charts.md) holds the prose, split at "<!-- follow -->".
+
+  Without JavaScript every chart shows and the filter stays hidden.
+  static/js/daily-charts.js does the filtering.
+#}
+{% set T = DAILY_CHARTS_TEXT[page.lang or DEFAULT_LANG] %}
+{% set body = page.content.split('<!-- follow -->') %}
+
+{% block content %}
+<section class="hero hero-compact dm-hero">
+    <div class="container dm-hero-inner">
+        <img class="dm-badge" src="/images/daily-charts/brand/logo-badge.svg" alt="" width="140" height="140">
+        <div>
+            <h1>{{ T.series }}</h1>
+            <p class="dm-tagline">{{ T.tagline }}</p>
+        </div>
+    </div>
+</section>
+
+<section class="section dm-section">
+    <div class="container">
+        <h2 class="section-title">{{ T.charts_heading }}</h2>
+        <p class="section-intro">{{ T.charts_intro }}</p>
+
+        <div class="dm-filter" data-dm-filter hidden>
+            {% for group in DAILY_CHART_FACETS if group.tags %}
+            <div class="dm-facet" role="group" aria-label="{{ T.facets[group.facet] }}">
+                <span class="dm-facet-label">{{ T.facets[group.facet] }}</span>
+                {% for t in group.tags %}
+                <button type="button" class="dm-chip" data-tag="{{ t.tag }}" aria-pressed="false">
+                    {{ t.label }} <span class="dm-chip-count" data-count>{{ t.count }}</span>
+                </button>
+                {% endfor %}
+            </div>
+            {% endfor %}
+            <div class="dm-filter-status">
+                <p class="dm-status" data-dm-status aria-live="polite"
+                   data-showing="{{ T.showing|e }}" data-showing-all="{{ T.showing_all|e }}">{{ T.showing_all.format(total=DAILY_CHARTS|length) }}</p>
+                <button type="button" class="dm-clear" data-dm-clear hidden>{{ T.clear_tags }}</button>
+            </div>
+        </div>
+
+        <ul class="dm-grid" data-dm-grid>
+            {% for c in DAILY_CHARTS %}
+            {% set n = c.images|length %}
+            {% set card_index = loop.index %}
+            <li class="dm-item" data-tags="{{ c.tags|join(' ') }}">
+                {# The image link is a mouse/touch target only; the title link below is
+                   the one keyboard and screen-reader users get. Keeping the carousel
+                   arrows outside the image link means hovering them hides the README
+                   overlay instead of covering the slide being browsed. #}
+                <div class="dm-card-media"{% if n > 1 %} data-dm-carousel{% endif %}>
+                    <a class="dm-media-link" href="{{ c.url }}" tabindex="-1" aria-hidden="true">
+                        <div class="dm-track" data-dm-track>
+                            {% for img in c.images %}
+                            <img class="dm-slide" src="{{ img.thumb }}" width="{{ c.thumb_width }}" height="{{ c.thumb_height }}"
+                                 alt="{{ img.alt|e }}" loading="{{ 'eager' if loop.first and card_index <= 3 else 'lazy' }}">
+                            {% endfor %}
+                        </div>
+                        <div class="dm-card-overlay">
+                            <p class="dm-overlay-caption">{{ c.caption_text|e }}</p>
+                            <p class="dm-overlay-heading">{{ T.what_we_see }}</p>
+                            <div class="dm-overlay-body">{{ c.what_we_see_html }}</div>
+                        </div>
+                    </a>
+                    {% if n > 1 %}
+                    <div class="dm-carousel-controls dm-controls-on-media" data-dm-controls hidden>
+                        <button type="button" data-dm-prev aria-label="{{ T.prev_slide }}">‹</button>
+                        <span data-dm-counter data-template="{{ T.slide_counter }}">{{ T.slide_counter.format(k=1, n=n) }}</span>
+                        <button type="button" data-dm-next aria-label="{{ T.next_slide }}">›</button>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="dm-card-body">
+                    <p class="dm-card-meta">{{ T.number }} {{ c.pub_no }} · {{ c.pub_date_display }}{% if n > 1 %} · {{ n }} {{ T.slides }}{% endif %}</p>
+                    <h3 class="dm-card-title"><a href="{{ c.url }}" aria-describedby="dm-cap-{{ c.slug }}">{{ c.title|e }}</a></h3>
+                    <p class="dm-card-caption" id="dm-cap-{{ c.slug }}">{{ c.caption_text|e }}</p>
+                </div>
+                <ul class="dm-tags">
+                    {% for t in c.tags %}<li><a href="#tags={{ t }}" data-tag-link="{{ t }}">{{ DAILY_CHART_TAG_LABELS[t] }}</a></li>{% endfor %}
+                </ul>
+            </li>
+            {% endfor %}
+        </ul>
+        <p class="dm-empty" data-dm-empty hidden>{{ T.empty }}</p>
+    </div>
+</section>
+
+<section class="section section-alt">
+    <div class="container content-body dm-prose">
+        {{ body[0] }}
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">{{ T.follow_heading }}</h2>
+        <p class="section-intro">{{ T.follow_intro }}</p>
+        <ul class="dm-social">
+            {% for s in DOUBLE_MOVEMENT_SOCIAL %}
+            <li><a href="{{ s.url }}" rel="me noopener" target="_blank"><span class="dm-social-label">{{ s.label }}</span> {{ s.handle }}</a></li>
+            {% endfor %}
+            <li><a href="mailto:{{ EMAIL }}"><span class="dm-social-label">Email</span> {{ EMAIL }}</a></li>
+        </ul>
+    </div>
+</section>
+
+{% if body|length > 1 %}
+<section class="section section-alt">
+    <div class="container content-body dm-prose">
+        {{ body[1] }}
+        {% if DAILY_CHART_PACKAGES %}
+        <p><strong>{{ T.packages_label }}</strong> {% for p in DAILY_CHART_PACKAGES %}<a href="{{ SITEURL }}/packages.html">{{ p }}</a>{{ ', ' if not loop.last }}{% endfor %}.</p>
+        {% endif %}
+        <p class="dm-record">{{ T.record.format(n=DAILY_CHARTS|length, as_of=DAILY_CHARTS[0].pub_date_display if DAILY_CHARTS else '') }}</p>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script defer src="/{{ THEME_STATIC_DIR }}/js/daily-charts.js"></script>
+{% endblock %}

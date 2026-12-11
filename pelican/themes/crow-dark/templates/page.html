@@ -1,13 +1,15 @@
 {% extends "base.html" %}
 {% block title %}{{ page.title }} — {{ SITENAME }}{% endblock %}
+{# striptags returns plain text, so it is escaped where it lands in an attribute:
+   a summary that opens with a quotation mark used to end the attribute early. #}
 {% set page_desc = page.summary|default(page.content, True)|striptags|truncate(155, True, '…') %}
-{% block meta_description %}{{ page_desc }}{% endblock %}
+{% block meta_description %}{{ page_desc|e }}{% endblock %}
 {% block canonical_url %}{{ SITEURL }}/{{ page.url }}{% endblock %}
 {% block og_title %}{{ page.title }} — {{ SITENAME }}{% endblock %}
-{% block og_description %}{{ page_desc }}{% endblock %}
+{% block og_description %}{{ page_desc|e }}{% endblock %}
 {% block og_url %}{{ SITEURL }}/{{ page.url }}{% endblock %}
 {% block twitter_title %}{{ page.title }} — {{ SITENAME }}{% endblock %}
-{% block twitter_description %}{{ page_desc }}{% endblock %}
+{% block twitter_description %}{{ page_desc|e }}{% endblock %}
 {% block og_image %}{{ SITEURL }}{% if page.og_image %}{{ page.og_image }}{% else %}/images/social-preview/home.png{% endif %}{% endblock %}
 {% block twitter_image %}{{ SITEURL }}{% if page.og_image %}{{ page.og_image }}{% else %}/images/social-preview/home.png{% endif %}{% endblock %}
 {% block meta_robots %}{{ page.robots|default('index, follow') }}{% endblock %}

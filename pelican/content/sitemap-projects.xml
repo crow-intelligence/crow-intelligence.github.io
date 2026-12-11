@@ -10,7 +10,8 @@
 
   Entries flagged `noindex` are skipped, so a page marked noindex in the markup
   cannot also be submitted here — that contradiction is what this sitemap used
-  to ship.
+  to ship. Entries flagged `pelican_page` (the /daily-charts/ landing page) are
+  Pelican pages, already in sitemap.xml, so they are skipped here too.
 
   No <priority>: it is uniform across a sitemap by construction here, and a
   uniform priority carries exactly as much information as none at all. <lastmod>
@@ -26,7 +27,7 @@
   </url>
 {% for item in APORIA + PROJECTS + NAGEL_DASHBOARDS %}
 {% set url = item.url.split('#')[0] %}
-{% if url and url not in ns.seen and not item.noindex %}
+{% if url and url not in ns.seen and not item.noindex and not item.pelican_page %}
 {% set ns.seen = ns.seen + [url] %}
   <url>
     <loc>{{ SITEURL }}{{ url }}</loc>
