@@ -23,12 +23,6 @@ ordinary commodity. On the other, society pushes back to protect itself, with fa
 laws, social insurance, trade unions and tariffs. Neither movement wins for good.
 Their tug of war, Polanyi argued, is what modern economic history is made of.
 
-The charts in this series sit on that fault line. Many hold a famous claim up against
-what happened: Keynes on working hours, Ehrlich on famine, Moore on computer chips.
-Others follow how the language of markets has spread, who gains from growth, and how
-war and migration have changed. The recurring comparison group is central and eastern
-Europe, the region Polanyi came from.
-
 <!-- follow -->
 
 ## About the project
