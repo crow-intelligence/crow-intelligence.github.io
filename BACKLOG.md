@@ -20,6 +20,7 @@ Open work on the Crow Intelligence site. Oldest at the bottom of each section. S
 - [ ] Tidy `projects/verne/chapters/index.html`: it omits the two skip links and the two font preloads that its sibling `projects/verne/index.html:185-188,199-200` carries, and it holds 16 `data-i18n*` plus 37 `data-chapter` attributes that no script reads (the language ladder was removed — see `i18n.js:9-11`). Inert, but they read as live hooks.
 - [ ] Stale comment at `projects/verne/app.js:3-9` — it claims `#ch-N` names a real element on the index page. True before the chapter prose moved to `chapters/`; the `<noscript>` itinerary at `index.html:278-285` still covers the no-JS case, so this is comment-only.
 - [ ] Teach `pelican/build.sh` to symlink/copy `CNAME`, `robots.txt`, and `404.html` into `output/` so local dev mirrors the deploy workflow.
+- [ ] If a Pages deploy times out with a blank "Current status:", re-running the job won't help: `deploy-pages` names the deployment after the commit, so every retry of that commit reuses the stalled one. Push a new commit instead (that happened on 2026-12-11, runs 48844609165 and 48850836293). If even a fresh commit stalls, switch Settings → Pages source to a branch and back to GitHub Actions.
 
 ## Recently shipped
 
